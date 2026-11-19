@@ -63,3 +63,27 @@ La VLAN 30 separa el servidor DHCP de los usuarios. Los servidores y las interfa
 | SW2 | Fa0/3 | DHCP-AS1 | Access: VLAN 30 |
 
 Las puertas de enlace se configuraron en las subinterfaces R1 G0/2.10, R3 G0/2.20 y R3 G0/2.30 mediante encapsulación dot1Q. Esto permite transportar las VLAN por los enlaces troncales y enrutar el tráfico entre sus redes.
+
+## 3. Enrutamiento y conectividad interna
+
+Se configuró OSPF, proceso 1 y área 0, dentro de cada sistema autónomo para distribuir las rutas entre sus routers.
+
+| Sistema autónomo | Routers | Redes anunciadas por OSPF |
+| --- | --- | --- |
+| AS1 | R1, R2, R3 y R4 | Enlaces internos 10.1.0.0/30, 10.1.0.4/30, 10.1.0.8/30 y 10.1.0.12/30; redes LAN 10.0.0.0/24, 172.16.0.0/24 y 192.168.30.0/24 |
+| AS99 | R5, R6 y R7 | Enlaces internos 10.99.0.0/30, 10.99.0.4/30 y 10.99.0.8/30; redes de servicios 192.0.2.0/24 y 198.51.100.0/24 |
+
+Cada router anuncia las redes que tiene conectadas. El enlace entre R4 y R6 no participa en OSPF, por lo que ambos AS mantienen dominios de enrutamiento interno independientes.
+
+Se eligió OSPF porque permite aprender las rutas dinámicamente y utilizar los caminos disponibles en el anillo de AS1 y el triángulo de AS99. Al tratarse de una entrega individual, no aplica la condición de combinar OSPF y RIP exigida para grupos de dos o más integrantes.
+
+Las interfaces hacia las redes LAN se configuraron como pasivas: sus redes se anuncian, pero no se buscan vecinos OSPF entre los computadores y servidores.
+
+### Validación de conectividad interna
+
+Se enviaron paquetes ICMP mediante Simple PDU desde PC0 hacia PC1, R2, R4 y el servidor DHCP. Los cuatro resultados fueron Successful.
+
+La comunicación entre PC0 y PC1 comprueba el enrutamiento entre las VLAN 10 y 20. Las pruebas hacia R2, R4 y el servidor DHCP comprueban el acceso a otros segmentos de AS1.
+
+<img width="710" height="112" alt="image" src="https://github.com/user-attachments/assets/a3daf70b-c05d-42df-9e38-380b55ae3bd5" />
+
