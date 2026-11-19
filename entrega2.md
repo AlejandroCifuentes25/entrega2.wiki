@@ -125,3 +125,47 @@ Se observó la sesión BGP entre R4 y R6 en estado Up y las adyacencias OSPF de 
 
 Las pruebas de ping y acceso HTTP desde ambos computadores hacia el servidor WEB del AS99 comprueban la comunicación de ida y retorno entre los sistemas autónomos.
 
+## 5. Configuración de servicios
+
+### DHCP y DHCP relay
+
+El servidor DHCP de AS1 utiliza la dirección fija 192.168.30.10/24 y la puerta de enlace 192.168.30.1. Se configuraron dos pools para asignar direcciones a los computadores:
+
+| Pool | Rango de direcciones | Máscara | Gateway | DNS |
+| --- | --- | --- | --- | --- |
+| VLAN10 | 10.0.0.100 a 10.0.0.199 | 255.255.255.0 | 10.0.0.1 | 192.0.2.53 |
+| VLAN20 | 172.16.0.100 a 172.16.0.199 | 255.255.255.0 | 172.16.0.1 | 192.0.2.53 |
+
+Como los broadcasts DHCP no atraviesan los routers, se configuró ip helper-address 192.168.30.10 en las subinterfaces R1 G0/2.10 y R3 G0/2.20. Esto permite reenviar las solicitudes al servidor ubicado en la VLAN 30.
+
+Se centralizó DHCP para administrar la asignación de ambas redes desde un único servidor. Las direcciones fijas de infraestructura quedan fuera de los rangos dinámicos.
+
+Durante las pruebas, PC0 obtuvo 10.0.0.100/24 y PC1 obtuvo 172.16.0.100/24, con sus respectivos gateways y el DNS 192.0.2.53.
+
+### DNS
+
+El servidor DNS está ubicado en AS99 y tiene la siguiente configuración:
+
+| Parámetro | Valor |
+| --- | --- |
+| Dirección IP | 192.0.2.53 |
+| Máscara | 255.255.255.0 |
+| Gateway | 192.0.2.1 |
+| Servicio DNS | Activado |
+| Registro tipo A | www.entrega.test |
+| Dirección asociada | 198.51.100.80 |
+
+Su dirección se entrega a los computadores mediante DHCP. El registro A permite resolver el nombre del servidor WEB sin que los usuarios deban introducir su dirección IP.
+
+### Servidor WEB
+
+El servidor WEB utiliza la dirección fija 198.51.100.80/24, gateway 198.51.100.1 y DNS 192.0.2.53. Se activó el servicio HTTP y se configuró una página de identificación de la entrega.
+
+Desde ambos computadores se accede mediante:
+
+http://www.entrega.test
+
+Los servidores utilizan direcciones fijas para mantener estables el registro DNS y el acceso al servicio. DNS y WEB están en redes diferentes dentro de AS99, por lo que las pruebas también requieren enrutamiento interno en el proveedor.
+
+Las capturas de asignación DHCP, resolución de nombres, ping y acceso HTTP se presentan en el siguiente apartado.
+
