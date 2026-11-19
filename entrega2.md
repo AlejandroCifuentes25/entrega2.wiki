@@ -87,3 +87,41 @@ La comunicación entre PC0 y PC1 comprueba el enrutamiento entre las VLAN 10 y 2
 
 <img width="710" height="112" alt="image" src="https://github.com/user-attachments/assets/a3daf70b-c05d-42df-9e38-380b55ae3bd5" />
 
+## 4. Interconexión entre AS1 y AS99
+
+Se configuró eBGP entre los routers de frontera R4 y R6 mediante la red 203.0.113.0/30.
+
+| Router | AS local | Dirección IP | Vecino eBGP | AS remoto |
+| --- | --- | --- | --- | --- |
+| R4 | 1 | 203.0.113.1 | 203.0.113.2 | 99 |
+| R6 | 99 | 203.0.113.2 | 203.0.113.1 | 1 |
+
+R4 anuncia las redes LAN de AS1 y sus cuatro enlaces internos /30. R6 anuncia las redes de los servidores DNS y WEB y sus tres enlaces internos /30. Los anuncios se configuran mediante sentencias network para los prefijos locales, permitiendo establecer rutas de ida y retorno.
+
+### Distribución de rutas dentro de cada AS
+
+Para que los routers internos conozcan las redes del otro sistema autónomo, se redistribuyen las rutas aprendidas por BGP hacia OSPF:
+
+- En R4: redistribute bgp 1 subnets.
+- En R6: redistribute bgp 99 subnets.
+
+Así, los routers internos utilizan OSPF para alcanzar la frontera y las redes externas, mientras que R4 y R6 intercambian rutas mediante eBGP.
+
+### Consideración de las limitaciones de iBGP
+
+Se utiliza un único router de frontera por AS y se distribuyen las rutas externas mediante OSPF. Esta solución evita depender de una implementación completa de iBGP en Packet Tracer y permite proporcionar la conectividad solicitada entre el cliente y los servicios del AS99.
+
+### Direccionamiento repetido entre clientes
+
+Como la entrega es individual, únicamente existe un AS de cliente. Por ello, las redes 10.0.0.0/24 y 172.16.0.0/24 no se superponen con las de otro cliente y no se necesita NAT.
+
+Si se añadiera otro cliente con las mismas redes, el enrutamiento ordinario no permitiría distinguir los destinos idénticos. Sería necesario utilizar un mecanismo como traducción a prefijos únicos o dominios de enrutamiento aislados, conservando las direcciones internas exigidas.
+
+La comunicación entre distintos AS de clientes no se evalúa en esta implementación porque solo existe AS1.
+
+### Validación
+
+Se observó la sesión BGP entre R4 y R6 en estado Up y las adyacencias OSPF de R4 en estado FULL. La captura correspondiente se presenta en el apartado de evidencias.
+
+Las pruebas de ping y acceso HTTP desde ambos computadores hacia el servidor WEB del AS99 comprueban la comunicación de ida y retorno entre los sistemas autónomos.
+
