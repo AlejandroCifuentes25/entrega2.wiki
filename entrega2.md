@@ -10,7 +10,8 @@ AS1 utiliza cuatro routers conectados en anillo, mientras que AS99 utiliza tres 
 
 Se utiliza OSPF dentro de cada AS y eBGP entre AS1 y AS99. Los servidores DNS y WEB están ubicados en redes diferentes dentro de AS99.
 
-<img width="1190" height="415" alt="image" src="https://github.com/user-attachments/assets/b1ad2e56-ae27-4fc7-90b1-5f021d897103" />
+<img width="1160" height="438" alt="image" src="https://github.com/user-attachments/assets/314bd89f-cfe8-468e-b389-d0d379e2b265" />
+
 
 
 ## 2. Direccionamiento IP y VLAN
@@ -168,4 +169,56 @@ http://www.entrega.test
 Los servidores utilizan direcciones fijas para mantener estables el registro DNS y el acceso al servicio. DNS y WEB están en redes diferentes dentro de AS99, por lo que las pruebas también requieren enrutamiento interno en el proveedor.
 
 Las capturas de asignación DHCP, resolución de nombres, ping y acceso HTTP se presentan en el siguiente apartado.
+
+## 6. Evidencias de funcionamiento
+
+### Asignación DHCP
+
+PC0 obtuvo la dirección 10.0.0.100/24, gateway 10.0.0.1 y DNS 192.0.2.53 mediante DHCP.
+
+
+<img width="1526" height="374" alt="image" src="https://github.com/user-attachments/assets/085bc902-8a8a-4da5-87ea-f41700941c23" />
+
+
+
+PC1 obtuvo la dirección 172.16.0.100/24, gateway 172.16.0.1 y DNS 192.0.2.53 mediante DHCP.
+
+
+<img width="1520" height="194" alt="image" src="https://github.com/user-attachments/assets/df79b61a-585d-4a87-b7b9-964cc0839a10" />
+
+
+### Resolución DNS y conectividad con AS99
+
+Se ejecutó ping www.entrega.test desde ambos computadores. El nombre se resolvió a 198.51.100.80, correspondiente al servidor WEB de AS99.
+
+En PC0, el primer intento presentó un timeout y tres respuestas. Al repetir la prueba se recibieron cuatro respuestas sin pérdidas. En PC1 se recibieron cuatro respuestas sin pérdidas.
+
+<img width="1530" height="479" alt="image" src="https://github.com/user-attachments/assets/558fed40-e4be-4f61-9d1c-06df0744ccf6" />
+
+<img width="1535" height="389" alt="image" src="https://github.com/user-attachments/assets/058f3101-b436-473f-b532-7d7fb520142a" />
+
+
+
+
+
+
+### Acceso HTTP por dominio
+
+Se abrió http://www.entrega.test desde el navegador de Packet Tracer en ambos computadores. En los dos casos se visualizó la página del servidor WEB, comprobando el acceso HTTP mediante resolución de nombres.
+
+
+<img width="1531" height="554" alt="image" src="https://github.com/user-attachments/assets/f27c0f9e-8cdf-4d50-811b-5598792dc31e" />
+
+
+<img width="1530" height="586" alt="image" src="https://github.com/user-attachments/assets/b1024e2f-9540-4d14-8eee-af2ca817992b" />
+
+
+
+### Estado del enrutamiento
+
+En R4 se observó la sesión BGP con el vecino 203.0.113.2 en estado Up y las adyacencias OSPF con R2 y R3 en estado FULL.
+
+
+<img width="692" height="137" alt="image" src="https://github.com/user-attachments/assets/d8709f00-74ed-4f82-965c-9851c0e7412a" />
+
 
